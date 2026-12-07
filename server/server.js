@@ -372,3 +372,58 @@ app.post("/api/visitor/:id/entry", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`EntriQ backend running at http://localhost:${PORT}`);
 });
+
+// Record visitor exit
+app.post("/api/visitor/:id/exit", async (req, res) => {
+  try {
+    const visitorId = req.params.id;
+
+    const rows = await query(
+      "SELECT id, status FROM visitors WHERE id = ?",
+      [visitorId]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({
+        message: "Visitor not found.",
+      });
+    }
+
+    if (rows[0].status !== "Entered") {
+      return res.status(400).json({
+        message: "Visitor has not entered or has already exited.",
+      });
+    }
+
+    const result = await query(
+      `UPDATE entry_logs
+       SET exit_time = NOW()
+       WHERE visitor_id = ? AND exit_time IS NULL
+       ORDER BY id DESC
+       LIMIT 1`,
+      [visitorId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        message: "No active entry record found.",
+      });
+    }
+
+    await query(
+      "UPDATE visitors SET status = 'Exited' WHERE id = ?",
+      [visitorId]
+    );
+
+    res.json({
+      message: "Visitor exit recorded successfully.",
+    });
+
+  } catch (error) {
+    console.error("Record exit error:", error);
+
+    res.status(500).json({
+      message: "Could not record visitor exit.",
+    });
+  }
+});
