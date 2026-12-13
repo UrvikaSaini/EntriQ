@@ -8,7 +8,8 @@ import {
   FaShieldAlt,
   FaParking,
   FaFileAlt,
-  FaSignOutAlt
+  FaSignOutAlt,
+  FaEnvelope
 } from "react-icons/fa";
 
 import { useNavigate } from "react-router-dom";
@@ -50,6 +51,11 @@ function Navigation({ activeTab, setActiveTab }) {
       id: "visitorRequest",
       label: "Visitor Request",
       icon: <FaBell />
+    },
+    {
+      id: "noticeBoard",
+      label: "Notifications",
+      icon: <FaEnvelope />
     },
     {
       id: "parking",
