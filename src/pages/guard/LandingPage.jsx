@@ -8,6 +8,8 @@ import {
   FaQrcode,
   FaBell,
   FaChartLine,
+  FaEye,
+  FaEyeSlash
 } from "react-icons/fa";
 import "./LandingPage.css";
 
@@ -16,7 +18,7 @@ const API_BASE_URL =
 
 function LandingPage() {
   const navigate = useNavigate();
-
+  const [showPassword, setShowPassword] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [selectRole, setSelectRole] = useState("resident");
   const [formData, setFormData] = useState({
@@ -73,8 +75,8 @@ function LandingPage() {
       if (!response.ok) {
         throw new Error(
           data.message ||
-            data.error ||
-            "Login failed. Check your email and password."
+          data.error ||
+          "Login failed. Check your email and password."
         );
       }
 
@@ -377,31 +379,38 @@ function LandingPage() {
 
               <div className="input-group">
                 <label>Password</label>
-
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="Enter your password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  autoComplete="current-password"
-                  required
-                  disabled={isLoading}
-                />
+                <div className="credentials-input">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    autoComplete="current-password"
+                    required
+                    disabled={isLoading}
+                  />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)}
+                    className="eye-button">
+                    {showPassword ? <FaEye size={20} /> : <FaEyeSlash size={20} />}
+                  </button>
+                </div>
+              </div>
+              <div>
+                {errorMessage && (
+                  <p
+                    className="auth-error"
+                    role="alert"
+                    style={{
+                      color: "#c62828",
+                      marginTop: "8px",
+                    }}
+                  >
+                    {errorMessage}
+                  </p>
+                )}
               </div>
 
-              {errorMessage && (
-                <p
-                  className="auth-error"
-                  role="alert"
-                  style={{
-                    color: "#c62828",
-                    marginTop: "8px",
-                  }}
-                >
-                  {errorMessage}
-                </p>
-              )}
 
               <button
                 type="submit"

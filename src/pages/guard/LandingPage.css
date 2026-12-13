@@ -783,6 +783,16 @@
 .auth-toggle span:hover {
   color: #D32F2F;
 }
+.credentials-input{
+  position: relative;
+}
+.eye-button{
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: none;
+
+}
 
 
 /* ========================================
