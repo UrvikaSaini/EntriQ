@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 
@@ -9,6 +8,7 @@ import Dashboard from "./Dashboard.jsx";
 import VisitorPass from "./VisitorPass.jsx";
 import Profile from "./Profile.jsx";
 import VisitorRequest from "./VisitorRequest.jsx";
+import NoticeBoard from "./NoticeBoard.jsx";
 import Parking from "../Parking.jsx";
 import Complaints from "../Complaints.jsx";
 
@@ -113,6 +113,10 @@ function ResidentApp() {
 
         {activeTab === "visitorRequest" && (
           <VisitorRequest residentId={residentId} />
+        )}
+
+        {activeTab === "noticeBoard" && (
+          <NoticeBoard residentId={residentId} />
         )}
 
         {activeTab === "parking" && (
