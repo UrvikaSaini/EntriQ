@@ -1,3 +1,4 @@
+
 /* ================================
    QR SCANNER PAGE
 ================================ */
@@ -7,6 +8,7 @@
   min-height: calc(100vh - 90px);
   width: 83vw;
   background: #E0E0E0;
+  box-sizing: border-box;
 }
 
 /* ================================
@@ -66,6 +68,7 @@
   background: #2E9B4B;
   border-radius: 50%;
   box-shadow: 0 0 0 3px rgba(46, 155, 75, 0.10);
+  flex-shrink: 0;
 }
 
 /* ================================
@@ -89,6 +92,7 @@
   border-radius: 17px;
   padding: 25px;
   box-shadow: 0 6px 20px rgba(25, 25, 25, 0.07);
+  min-width: 0;
 }
 
 .scanner-card-header {
@@ -96,6 +100,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  gap: 12px;
 }
 
 .scanner-card-header h3,
@@ -123,11 +128,8 @@
   color: #B22222;
   border-radius: 11px;
   font-size: 20px;
+  flex-shrink: 0;
 }
-
-/* ================================
-   SCANNER BOX
-================================ */
 
 /* ================================
    REAL QR CAMERA SCANNER
@@ -143,6 +145,7 @@
   display: block;
   background: #1A1A1A;
   border-radius: 14px;
+  box-sizing: border-box;
 }
 
 #qr-reader {
@@ -189,7 +192,6 @@
   color: white;
 }
 
-
 .scanner-corners,
 .scan-line,
 .scanner-center-icon {
@@ -197,58 +199,45 @@
 }
 
 /* ================================
-   SCANNER CORNERS
+   SCANNER CONTROL BUTTONS
 ================================ */
 
-.scanner-corners .corner {
-  position: absolute;
-
-  width: 40px;
-  height: 40px;
-
-  border-color: #B22222;
-  border-style: solid;
+.camera-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
 }
 
-.top-left {
-  top: 45px;
-  left: 28%;
-  border-width: 3px 0 0 3px;
+.start-camera-button,
+.stop-camera-button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
 
-.top-right {
-  top: 45px;
-  right: 28%;
-  border-width: 3px 3px 0 0;
-}
-
-.bottom-left {
-  bottom: 45px;
-  left: 28%;
-  border-width: 0 0 3px 3px;
-}
-
-.bottom-right {
-  bottom: 45px;
-  right: 28%;
-  border-width: 0 3px 3px 0;
-}
-
-/* ================================
-   SCAN LINE
-================================ */
-
-.scan-line {
-  position: absolute;
-
-  width: 43%;
-  height: 2px;
-
+.start-camera-button {
   background: #B22222;
+  color: #FFFFFF;
+  border: 1px solid #B22222;
+}
 
-  top: 50%;
+.start-camera-button:hover {
+  background: #8F1B1B;
+}
 
-  box-shadow: 0 0 10px rgba(178, 34, 34, 0.65);
+.stop-camera-button {
+  background: #FFFFFF;
+  color: #8F1B1B;
+  border: 1px solid #D8B5B5;
+}
+
+.stop-camera-button:hover {
+  background: #FBEAEA;
+  border-color: #B22222;
 }
 
 /* ================================
@@ -282,7 +271,6 @@
 .verification-card label {
   display: block;
   margin-bottom: 8px;
-
   color: #444444;
   font-size: 12px;
   font-weight: 700;
@@ -294,17 +282,14 @@
 
 .qr-input-wrapper {
   height: 48px;
-
   display: flex;
   align-items: center;
-
   padding: 0 14px;
-
   background: #F8F8F8;
   border: 1px solid #C8C8C8;
   border-radius: 10px;
-
   transition: 0.2s ease;
+  box-sizing: border-box;
 }
 
 .qr-input-wrapper:focus-within {
@@ -320,12 +305,9 @@
 
 .qr-input-wrapper input {
   width: 100%;
-
   border: none;
   outline: none;
-
   background: transparent;
-
   color: #1A1A1A;
   font-size: 14px;
 }
@@ -341,20 +323,14 @@
 .verify-button {
   width: 100%;
   height: 47px;
-
   margin-top: 16px;
-
   border: none;
   border-radius: 10px;
-
   background: #B22222;
   color: #FFFFFF;
-
   font-size: 14px;
   font-weight: 700;
-
   cursor: pointer;
-
   transition: 0.2s ease;
 }
 
@@ -375,19 +351,14 @@
 .demo-button {
   width: 100%;
   height: 42px;
-
   margin-top: 10px;
-
   background: #FFFFFF;
   border: 1px solid #C8C8C8;
   border-radius: 10px;
-
   color: #555555;
   font-size: 13px;
   font-weight: 600;
-
   cursor: pointer;
-
   transition: 0.2s ease;
 }
 
@@ -395,6 +366,15 @@
   background: #F7F7F7;
   border-color: #B22222;
   color: #B22222;
+}
+
+.verify-button:disabled,
+.allow-entry-button:disabled,
+.exit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 /* ================================
@@ -405,10 +385,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-
   padding: 14px;
   margin-top: 17px;
-
   border-radius: 11px;
 }
 
@@ -444,15 +422,11 @@
 .result-icon {
   width: 32px;
   height: 32px;
-
   flex-shrink: 0;
-
   display: flex;
   justify-content: center;
   align-items: center;
-
   border-radius: 50%;
-
   font-weight: bold;
 }
 
@@ -463,7 +437,6 @@
 .visitor-verification-result {
   margin-top: 18px;
   padding: 17px;
-
   background: #F1F9F2;
   border: 1px solid #C8E6C9;
   border-radius: 13px;
@@ -501,22 +474,21 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-
   margin-top: 16px;
 }
 
 .visitor-details div {
   padding: 11px;
-
   background: #FFFFFF;
   border: 1px solid #D5D5D5;
   border-radius: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .visitor-details span {
   display: block;
   margin-bottom: 4px;
-
   color: #777777;
   font-size: 10px;
 }
@@ -534,14 +506,11 @@
   display: flex;
   align-items: center;
   gap: 7px;
-
   margin-top: 14px;
   padding: 10px 11px;
-
   background: #E8F5E9;
   border: 1px solid #B7DFBA;
   border-radius: 9px;
-
   color: #218838;
   font-size: 11px;
   font-weight: 700;
@@ -553,6 +522,66 @@
   background: #2E9B4B;
 }
 
+/* Status variants */
+
+.visitor-status.status-approved {
+  background: #E8F5E9;
+  border-color: #B7DFBA;
+  color: #218838;
+}
+
+.visitor-status.status-entered {
+  background: #E8F0FE;
+  border-color: #C5D5F5;
+  color: #2455A4;
+}
+
+.visitor-status.status-exited {
+  background: #F1F1F1;
+  border-color: #D5D5D5;
+  color: #555555;
+}
+
+.visitor-status.status-pending {
+  background: #FFF6E5;
+  border-color: #F0D9A8;
+  color: #946200;
+}
+
+.visitor-status.status-rejected {
+  background: #FBEAEA;
+  border-color: #E5C5C5;
+  color: #A32121;
+}
+
+/* ================================
+   ENTRY DURATION
+================================ */
+
+.entry-duration {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #F4F6FA;
+  border: 1px solid #DCE2EC;
+  border-radius: 9px;
+}
+
+.entry-duration span {
+  color: #666666;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.entry-duration strong {
+  color: #2B2B2B;
+  font-size: 13px;
+  font-weight: 800;
+}
+
 /* ================================
    ENTRY / EXIT BUTTONS
 ================================ */
@@ -561,18 +590,13 @@
 .exit-button {
   width: 100%;
   height: 43px;
-
   margin-top: 12px;
-
   border: none;
   border-radius: 10px;
-
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
-
   cursor: pointer;
-
   transition: 0.2s ease;
 }
 
@@ -603,19 +627,13 @@
 .action-message {
   margin-top: 12px;
   padding: 11px 13px;
-
   background: #F4E5E5;
   border: 1px solid #E7CACA;
   border-radius: 9px;
-
   color: #8F1B1B;
   font-size: 11px;
   font-weight: 700;
 }
-
-/* ================================
-   SUCCESS ACTION MESSAGE
-================================ */
 
 .action-message.success,
 .success-message {
@@ -625,22 +643,162 @@
 }
 
 /* ================================
+   RECENT SCAN HISTORY
+================================ */
+
+.scan-history-card {
+  margin-top: 23px;
+  padding: 25px;
+  background: #FFFFFF;
+  border: 1px solid #D5D5D5;
+  border-radius: 17px;
+  box-shadow: 0 6px 20px rgba(25, 25, 25, 0.07);
+}
+
+.scan-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.scan-history-header h3 {
+  margin: 0;
+  color: #1A1A1A;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.scan-history-header p {
+  margin: 5px 0 0;
+  color: #777777;
+  font-size: 12px;
+}
+
+.clear-history-button {
+  padding: 9px 14px;
+  background: #FFFFFF;
+  color: #A32121;
+  border: 1px solid #E2C2C2;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+  white-space: nowrap;
+}
+
+.clear-history-button:hover {
+  background: #FBEAEA;
+  border-color: #B22222;
+}
+
+/* History table wrapper */
+
+.scan-history-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #E2E2E2;
+  border-radius: 10px;
+}
+
+.scan-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+.scan-history-table th {
+  padding: 13px 15px;
+  background: #F7F7F7;
+  color: #555555;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  border-bottom: 1px solid #E2E2E2;
+}
+
+.scan-history-table td {
+  padding: 13px 15px;
+  color: #444444;
+  font-size: 12px;
+  border-bottom: 1px solid #EEEEEE;
+}
+
+.scan-history-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.scan-history-table tbody tr:hover {
+  background: #FAFAFA;
+}
+
+/* History status labels */
+
+.history-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.history-status.success {
+  background: #E8F5E9;
+  color: #218838;
+}
+
+.history-status.failed {
+  background: #FBEAEA;
+  color: #A32121;
+}
+
+.history-status.pending {
+  background: #FFF6E5;
+  color: #946200;
+}
+
+/* Empty history */
+
+.scan-history-empty {
+  padding: 35px 15px;
+  text-align: center;
+  background: #FAFAFA;
+  border: 1px dashed #D5D5D5;
+  border-radius: 10px;
+}
+
+.scan-history-empty strong {
+  display: block;
+  color: #444444;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.scan-history-empty p {
+  margin: 0;
+  color: #888888;
+  font-size: 12px;
+}
+
+/* ================================
    DEMO QR CARD
 ================================ */
 
 .demo-qr-card {
   margin-top: 23px;
   padding: 25px;
-
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 25px;
-
   background: #FFFFFF;
   border: 1px solid #D5D5D5;
   border-radius: 17px;
-
   box-shadow: 0 6px 20px rgba(25, 25, 25, 0.07);
 }
 
@@ -657,7 +815,6 @@
 
 .demo-qr-info > p {
   margin: 8px 0 20px;
-
   color: #777777;
   font-size: 13px;
   line-height: 1.6;
@@ -694,16 +851,13 @@
 
 .qr-code-container {
   padding: 14px;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-
   background: #FFFFFF;
   border: 1px solid #C8C8C8;
   border-radius: 12px;
-
   box-shadow: 0 3px 10px rgba(25, 25, 25, 0.05);
 }
 
@@ -726,31 +880,25 @@
   display: flex;
   align-items: center;
   gap: 13px;
-
   margin-top: 20px;
   padding: 15px 18px;
-
   background: #FFFFFF;
   border: 1px solid #D5D5D5;
   border-radius: 12px;
-
   box-shadow: 0 3px 12px rgba(25, 25, 25, 0.04);
 }
 
 .security-note-icon {
   width: 35px;
   height: 35px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   border-radius: 9px;
-
   background: #F4E5E5;
   color: #B22222;
-
   font-size: 18px;
+  flex-shrink: 0;
 }
 
 .security-note strong {
@@ -769,21 +917,25 @@
    RESPONSIVE
 ================================ */
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .qr-page {
+    width: 100%;
+    padding: 28px;
+  }
 
   .scanner-layout {
     grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 900px) {
   .demo-qr-card {
     flex-direction: column;
     align-items: flex-start;
   }
-
 }
 
 @media (max-width: 600px) {
-
   .qr-page {
     padding: 20px;
   }
@@ -799,7 +951,8 @@
 
   .scanner-card,
   .verification-card,
-  .demo-qr-card {
+  .demo-qr-card,
+  .scan-history-card {
     padding: 18px;
   }
 
@@ -813,21 +966,23 @@
   }
 
   .scanner-box {
-    height: 240px;
-  }
-
-  .top-left,
-  .bottom-left {
-    left: 18%;
-  }
-
-  .top-right,
-  .bottom-right {
-    right: 18%;
+    min-height: 240px;
   }
 
   .scanner-status {
     width: fit-content;
   }
 
+  .scan-history-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .clear-history-button {
+    width: 100%;
+  }
+
+  .camera-controls {
+    flex-direction: column;
+  }
 }
