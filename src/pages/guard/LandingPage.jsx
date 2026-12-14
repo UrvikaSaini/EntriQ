@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -7,68 +8,115 @@ import {
   FaQrcode,
   FaBell,
   FaChartLine,
-  FaArrowRight,
+  FaEye,
+  FaEyeSlash
 } from "react-icons/fa";
 import "./LandingPage.css";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+
 function LandingPage() {
   const navigate = useNavigate();
-
+  const [showPassword, setShowPassword] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [selectRole, setSelectRole] = useState("resident");
-  const [isSignUp, setIsSignUp] = useState(false);
-
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-    resName: "",
-    phoneNo: "",
-    unit: "",
-    guardName: "",
-    guardId: "",
   });
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
+  // Open login modal for selected role
   const handleRoleSelect = (role) => {
     setSelectRole(role);
+    setErrorMessage("");
+    setFormData({ email: "", password: "" });
     setShowAuthModal(true);
   };
 
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+  // Switch role inside login modal
+  const handleTabChange = (role) => {
+    setSelectRole(role);
+    setErrorMessage("");
+    setFormData({ email: "", password: "" });
   };
 
-  const handleSubmit = (e) => {
+  // Handle input changes
+  const handleInputChange = (e) => {
+    setFormData((previous) => ({
+      ...previous,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  // Login
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage("");
+    setIsLoading(true);
 
-    // GUARD
-    if (selectRole === "guard") {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          role: selectRole,
+          email: formData.email.trim(),
+          password: formData.password,
+        }),
+      });
 
-    if (isSignUp) {
-      alert("Guard account registered successfully! ");
-      
-      
-    }
-        setShowAuthModal(false);
-      navigate("/guard-dashboard");
-      
-      return;
-    }
+      const data = await response.json();
 
-    // ADMIN
-    if (selectRole === "admin") {
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+          data.error ||
+          "Login failed. Check your email and password."
+        );
+      }
+
+      if (!data.token) {
+        throw new Error(
+          "Login response did not include an authentication token. Please check the backend login route."
+        );
+      }
+
+      // Store authentication details for this browser session
+      sessionStorage.setItem("token", data.token);
+
+      sessionStorage.setItem(
+        "user",
+        JSON.stringify({
+          ...(data.user || {}),
+          role: selectRole,
+        })
+      );
+
       setShowAuthModal(false);
-      navigate("/admin-dashboard");
-      return;
-    }
 
-    // RESIDENT
-    if (selectRole === "resident") {
-      setShowAuthModal(false);
-      navigate("/resident-dashboard");
-      return;
+      // Redirect according to role
+      if (selectRole === "admin") {
+        navigate("/admin-dashboard");
+      } else if (selectRole === "guard") {
+        navigate("/guard-dashboard");
+      } else {
+        navigate("/resident-dashboard");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+
+      setErrorMessage(
+        error.message === "Failed to fetch"
+          ? "Cannot connect to the server. Make sure the backend is running on port 5000."
+          : error.message
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -85,22 +133,9 @@ function LandingPage() {
         <div className="nav-actions">
           <button
             className="signin-btn"
-            onClick={() => {
-              setIsSignUp(false);
-              handleRoleSelect("resident");
-            }}
+            onClick={() => handleRoleSelect("resident")}
           >
             Sign In
-          </button>
-
-          <button
-            className="register-btn"
-            onClick={() => {
-              setIsSignUp(true);
-              handleRoleSelect("resident");
-            }}
-          >
-            Register
           </button>
         </div>
       </header>
@@ -108,7 +143,6 @@ function LandingPage() {
       {/* HERO */}
       <section className="hero-section">
         <div className="hero-content">
-
           <span className="hero-badge">
             Smart Gate Management System
           </span>
@@ -123,44 +157,41 @@ function LandingPage() {
             in real time.
           </p>
 
+          {/* THREE PORTAL BUTTONS */}
           <div className="hero-cta">
-
             <button
-              className="btn-hero-primary"
-              onClick={() => {
-                setIsSignUp(false);
-                handleRoleSelect("resident");
-              }}
+              className="btn-hero-secondary"
+              onClick={() => handleRoleSelect("resident")}
             >
-              Resident Access <FaArrowRight />
+              Resident Access
             </button>
 
             <button
               className="btn-hero-secondary"
-              onClick={() => {
-                setIsSignUp(false);
-                handleRoleSelect("guard");
-              }}
+              onClick={() => handleRoleSelect("guard")}
             >
               Guard Desk
             </button>
 
+            <button
+              className="btn-hero-secondary"
+              onClick={() => handleRoleSelect("admin")}
+            >
+              <FaUserTie /> Admin Portal
+            </button>
           </div>
         </div>
       </section>
 
       {/* ROLES */}
       <section className="roles-section">
-
         <h2>Choose Your Portal</h2>
 
         <p className="section-subtitle">
-          Select your role to log in or register into the platform
+          Select your role to sign in to the platform
         </p>
 
         <div className="roles-grid">
-
-          {/* ADMIN */}
           <div
             className="role-card"
             onClick={() => handleRoleSelect("admin")}
@@ -177,7 +208,6 @@ function LandingPage() {
             </p>
           </div>
 
-          {/* RESIDENT */}
           <div
             className="role-card"
             onClick={() => handleRoleSelect("resident")}
@@ -194,7 +224,6 @@ function LandingPage() {
             </p>
           </div>
 
-          {/* GUARD */}
           <div
             className="role-card"
             onClick={() => handleRoleSelect("guard")}
@@ -210,23 +239,20 @@ function LandingPage() {
               log vehicle entries, and send approval requests.
             </p>
           </div>
-
         </div>
       </section>
 
       {/* FEATURES */}
       <section className="features-section">
-
         <h2>Platform Key Features</h2>
 
         <div className="features-grid">
-
           <div className="feature-item">
             <FaQrcode className="feature-icon" />
             <h4>Digital QR Passes</h4>
             <p>
-              Pre-invite visitors with temporary QR code passes
-              for fast-track entry validation.
+              Pre-invite visitors with temporary QR code passes for
+              fast-track entry validation.
             </p>
           </div>
 
@@ -234,8 +260,8 @@ function LandingPage() {
             <FaBell className="feature-icon" />
             <h4>Real-time Notifications</h4>
             <p>
-              Get instant notifications when visitors arrive
-              at the main gate.
+              Get instant notifications when visitors arrive at the
+              main gate.
             </p>
           </div>
 
@@ -243,8 +269,8 @@ function LandingPage() {
             <FaShieldAlt className="feature-icon" />
             <h4>Visitor Request Logs</h4>
             <p>
-              Track visitor history, vehicle numbers,
-              entry/exit timestamps, and approval statuses.
+              Track visitor history, vehicle numbers, entry/exit
+              timestamps, and approval statuses.
             </p>
           </div>
 
@@ -252,11 +278,10 @@ function LandingPage() {
             <FaChartLine className="feature-icon" />
             <h4>Admin Dashboard Analytics</h4>
             <p>
-              Comprehensive reports and real-time occupancy
-              metrics for total community security.
+              Comprehensive reports and real-time occupancy metrics
+              for total community security.
             </p>
           </div>
-
         </div>
       </section>
 
@@ -265,168 +290,80 @@ function LandingPage() {
         <div
           className="modal-overlay"
           onClick={(e) => {
-            if (e.target.className === "modal-overlay") {
+            if (
+              e.target.className === "modal-overlay" &&
+              !isLoading
+            ) {
               setShowAuthModal(false);
+              setErrorMessage("");
             }
           }}
         >
-
           <div className="auth-modal">
-
             <button
               className="modal-close"
-              onClick={() => setShowAuthModal(false)}
+              onClick={() => {
+                if (!isLoading) {
+                  setShowAuthModal(false);
+                  setErrorMessage("");
+                }
+              }}
+              disabled={isLoading}
             >
               &times;
             </button>
 
             <div className="modal-header">
-
-              <h3>
-                {isSignUp ? "Create Account" : "Welcome Back"}
-              </h3>
+              <h3>Welcome Back</h3>
 
               <p>
-                {isSignUp ? "Registering as " : "Logging in as "}
+                Logging in as{" "}
                 <span className="highlight-role">
                   {selectRole.toUpperCase()}
                 </span>
               </p>
-
             </div>
 
             {/* ROLE TABS */}
             <div className="auth-tabs">
-
               <button
-                className={selectRole === "resident" ? "active" : ""}
-                onClick={() => setSelectRole("resident")}
+                type="button"
+                className={
+                  selectRole === "resident" ? "active" : ""
+                }
+                onClick={() => handleTabChange("resident")}
+                disabled={isLoading}
               >
                 Resident
               </button>
 
               <button
-                className={selectRole === "guard" ? "active" : ""}
-                onClick={() => setSelectRole("guard")}
+                type="button"
+                className={
+                  selectRole === "guard" ? "active" : ""
+                }
+                onClick={() => handleTabChange("guard")}
+                disabled={isLoading}
               >
                 Guard
               </button>
 
               <button
-                className={selectRole === "admin" ? "active" : ""}
-                onClick={() => setSelectRole("admin")}
+                type="button"
+                className={
+                  selectRole === "admin" ? "active" : ""
+                }
+                onClick={() => handleTabChange("admin")}
+                disabled={isLoading}
               >
                 Admin
               </button>
-
             </div>
 
-            {/* FORM */}
-            <form
-              className="auth-form"
-              onSubmit={handleSubmit}
-            >
-
-              {/* RESIDENT REGISTRATION */}
-              {isSignUp && selectRole === "resident" && (
-                <>
-                  <div className="input-group">
-                    <label>Full Name</label>
-
-                    <input
-                      type="text"
-                      name="resName"
-                      placeholder="e.g. Shanaya Kapoor"
-                      value={formData.resName}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="input-row">
-
-                    <div className="input-group">
-                      <label>Phone Number</label>
-
-                      <input
-                        type="text"
-                        name="phoneNo"
-                        placeholder="9876543210"
-                        value={formData.phoneNo}
-                        onChange={handleInputChange}
-                        required
-                      />
-                    </div>
-
-                    <div className="input-group">
-                      <label>Unit / Flat No.</label>
-
-                      <input
-                        type="text"
-                        name="unit"
-                        placeholder="A-101"
-                        value={formData.unit}
-                        onChange={handleInputChange}
-                        required
-                      />
-                    </div>
-
-                  </div>
-                </>
-              )}
-
-              {/* GUARD REGISTRATION */}
-              {isSignUp && selectRole === "guard" && (
-                <>
-                  <div className="input-group">
-                    <label>Full Name</label>
-
-                    <input
-                      type="text"
-                      name="guardName"
-                      placeholder="e.g. Raj Kumar"
-                      value={formData.guardName}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="input-row">
-
-                    <div className="input-group">
-                      <label>Phone Number</label>
-
-                      <input
-                        type="text"
-                        name="phoneNo"
-                        placeholder="9876543210"
-                        value={formData.phoneNo}
-                        onChange={handleInputChange}
-                        required
-                      />
-                    </div>
-
-                    <div className="input-group">
-                      <label>Guard ID</label>
-
-                      <input
-                        type="text"
-                        name="guardId"
-                        placeholder="G-1001"
-                        value={formData.guardId}
-                        onChange={handleInputChange}
-                        required
-                      />
-                    </div>
-
-                  </div>
-                </>
-              )}
-
-              {/* EMAIL */}
+            {/* LOGIN FORM */}
+            <form className="auth-form" onSubmit={handleSubmit}>
               <div className="input-group">
-
-                <label>Email / Username</label>
+                <label>Email</label>
 
                 <input
                   type="email"
@@ -434,67 +371,58 @@ function LandingPage() {
                   placeholder="name@entriq.com"
                   value={formData.email}
                   onChange={handleInputChange}
+                  autoComplete="username"
                   required
+                  disabled={isLoading}
                 />
-
               </div>
 
-              {/* PASSWORD */}
               <div className="input-group">
-
                 <label>Password</label>
-
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="••••••••"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  required
-                />
-
+                <div className="credentials-input">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    autoComplete="current-password"
+                    required
+                    disabled={isLoading}
+                  />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)}
+                    className="eye-button">
+                    {showPassword ? <FaEye size={20} /> : <FaEyeSlash size={20} />}
+                  </button>
+                </div>
               </div>
+              <div>
+                {errorMessage && (
+                  <p
+                    className="auth-error"
+                    role="alert"
+                    style={{
+                      color: "#c62828",
+                      marginTop: "8px",
+                    }}
+                  >
+                    {errorMessage}
+                  </p>
+                )}
+              </div>
+
 
               <button
                 type="submit"
                 className="btn-submit-auth"
+                disabled={isLoading}
               >
-                {isSignUp
-                  ? "Register Account"
-                  : "Sign In"}
+                {isLoading ? "Signing In..." : "Sign In"}
               </button>
-
             </form>
-
-            {/* SIGN IN / REGISTER TOGGLE */}
-            <div className="auth-toggle">
-
-              {isSignUp ? (
-                <p>
-                  Already have an account?{" "}
-                  <span
-                    onClick={() => setIsSignUp(false)}
-                  >
-                    Sign In
-                  </span>
-                </p>
-              ) : (
-                <p>
-                  Need an account?{" "}
-                  <span
-                    onClick={() => setIsSignUp(true)}
-                  >
-                    Register
-                  </span>
-                </p>
-              )}
-
-            </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }

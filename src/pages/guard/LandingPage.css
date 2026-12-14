@@ -186,7 +186,7 @@
 }
 
 .btn-hero-secondary {
-  background: #1A1A1A;
+  background:#8F1B1B;
 
   color: #ffffff;
 
@@ -204,7 +204,7 @@
 }
 
 .btn-hero-secondary:hover {
-  background: #333333;
+  background: #ba2c2c;
 }
 
 
@@ -782,6 +782,16 @@
 
 .auth-toggle span:hover {
   color: #D32F2F;
+}
+.credentials-input{
+  position: relative;
+}
+.eye-button{
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: none;
+
 }
 
 
