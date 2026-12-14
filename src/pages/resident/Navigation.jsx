@@ -1,13 +1,31 @@
-import { FaHome, FaUser, FaUsers, FaPlus, FaTicketAlt, FaBell, FaShieldAlt, FaParking, FaFileAlt, FaSignOutAlt } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
-import axios from 'axios';
-import { useState, useEffect } from "react";
 
-function Navigation({
-  activeTab,
-  setActiveTab,
-  residentId = 1
-}) {
+import {
+  FaHome,
+  FaUser,
+  FaUsers,
+  FaTicketAlt,
+  FaBell,
+  FaShieldAlt,
+  FaParking,
+  FaFileAlt,
+  FaSignOutAlt,
+  FaEnvelope
+} from "react-icons/fa";
+
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { useState, useEffect, useCallback } from "react";
+
+function Navigation({ activeTab, setActiveTab }) {
+  const navigate = useNavigate();
+
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const [profile, setProfile] = useState({
+    resName: "",
+    unit: ""
+  });
+
   const navItems = [
     {
       id: "dashboard",
@@ -32,81 +50,124 @@ function Navigation({
     {
       id: "visitorRequest",
       label: "Visitor Request",
-      icon: <FaBell />,
+      icon: <FaBell />
+    },
+    {
+      id: "noticeBoard",
+      label: "Notifications",
+      icon: <FaEnvelope />
     },
     {
       id: "parking",
       label: "Parking",
-      icon: <FaParking />,
+      icon: <FaParking />
     },
     {
       id: "complaints",
       label: "Complaints",
-      icon: <FaFileAlt />,
-    },
+      icon: <FaFileAlt />
+    }
   ];
-  const navigate = useNavigate();
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [profile, setProfile] = useState({
-    resName: '',
-    unit: ''
-  });
-  const [errorMsg, setErrorMsg] = useState("");
+
+  const fetchProfile = useCallback(async () => {
+    try {
+      const token = sessionStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Authentication token not found.");
+      }
+
+      // Decode the logged-in resident's JWT.
+      const payload = JSON.parse(
+        atob(
+          token.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/")
+        )
+      );
+
+      if (!payload.id || payload.role !== "resident") {
+        throw new Error("Invalid resident session.");
+      }
+
+      const res = await axios.get(
+        `http://localhost:5000/api/resident/${payload.id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      if (res.data) {
+        setProfile(res.data);
+      }
+
+    } catch (error) {
+      console.error("Error fetching resident profile:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
+
   const handleSelect = (id) => {
     setActiveTab(id);
     setIsMobileOpen(false);
   };
+
   const handleLogout = () => {
-    navigate("/");
-  }
-  const fetchProfile = async () => {
-    try {
-      setErrorMsg('');
-      const res = await axios.get(`http://localhost:5000/api/resident/${residentId}`);
-      if (res.data) {
-        setProfile(res.data);
-      }
-    } catch (error) {
-      console.error("Error in Fetching Profile:", error);
-      setErrorMsg("Failed to load profile. Check if backend is running and resident ID exists in database.");
-    }
+    sessionStorage.clear();
+    navigate("/", { replace: true });
   };
-  useEffect(() => {
-    if (residentId) {
-      fetchProfile();
-    }
-  }, [residentId]);
+
   return (
     <>
+      {/* Mobile Toggle Button */}
       <button
+        type="button"
         className="resident-mobile-toggle-btn"
-        onClick={() => setIsMobileOpen(!isMobileOpen)}>
+        onClick={() => setIsMobileOpen(!isMobileOpen)}
+      >
         {isMobileOpen ? "X" : "☰"}
       </button>
 
+      {/* Mobile Overlay */}
       {isMobileOpen && (
         <div
           className="resident-sidebar-overlay"
-          onClick={() => setIsMobileOpen(false)} />
+          onClick={() => setIsMobileOpen(false)}
+        />
       )}
 
+      {/* Sidebar */}
       <aside
-        className={`resident-sidebar ${isMobileOpen ? "resident-mobile-open" : ""
-          }`}>
+        className={`resident-sidebar ${
+          isMobileOpen ? "resident-mobile-open" : ""
+        }`}
+      >
+        {/* Brand */}
         <div className="resident-sidebar-brand">
           <span className="resident-brand-logo">
             <FaShieldAlt />
           </span>
+
           <h1>EntriQ</h1>
         </div>
+
+        {/* Navigation Items */}
         <nav className="resident-sidebar-nav">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
+
             return (
               <button
+                type="button"
                 key={item.id}
-                className={`resident-nav-item ${isActive ? "active" : ""
-                  }`}
+                className={`resident-nav-item ${
+                  isActive ? "active" : ""
+                }`}
                 onClick={() => handleSelect(item.id)}
               >
                 <span className="resident-nav-icon">
@@ -116,36 +177,45 @@ function Navigation({
                 <span className="resident-nav-label">
                   {item.label}
                 </span>
-
-                {item.badge > 0 && (
-                  <span className="resident-nav-badge">
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}
         </nav>
+
+        {/* Sidebar Footer */}
         <div className="resident-sidebar-footer">
+
+          {/* Resident Profile */}
           <div className="resident-user-profile-summary">
             <div className="resident-avatar">
-              {profile.resName ? profile.resName.charAt(0).toUpperCase() : 'R'}
+              {profile.resName
+                ? profile.resName.charAt(0).toUpperCase()
+                : "R"}
             </div>
+
             <div className="resident-user-info">
               <p className="resident-user-name">
                 {profile.resName || "Resident"}
               </p>
+
               <p className="resident-user-unit">
                 {profile.unit || "N/A"}
               </p>
             </div>
           </div>
+
+          {/* Logout */}
           <div className="resident-logout">
-            <button className="logout-btn" onClick={handleLogout}>
+            <button
+              type="button"
+              className="logout-btn"
+              onClick={handleLogout}
+            >
               <FaSignOutAlt />
-              <span>  Logout</span>
+              <span>Logout</span>
             </button>
           </div>
+
         </div>
       </aside>
     </>
