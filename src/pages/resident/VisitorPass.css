@@ -275,10 +275,10 @@
 
 .vis-pass-form{
   position: absolute;
-  left: 30%;
+  left: 40%;
   top: 30%;
   background-color: #fff;
-  height: 30rem;
+  height: 33rem;
   width: 30rem;
   border-radius: 13px;
   box-shadow: 0 20px 40px rgba(0,0,0,0.5);
@@ -361,7 +361,6 @@
 .cancelpass-btn {
   flex: 1;
   background: #B22222;
-  margin-top: 0.5rem;
   border: none;
   color: #ffffff;
   padding: 12px;
