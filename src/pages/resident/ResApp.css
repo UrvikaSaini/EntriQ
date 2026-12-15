@@ -318,8 +318,14 @@ body {
 
 /* Mobile layout */
 
+
+
+/* Mobile and Split-Screen Layout */
+
 @media (max-width: 768px) {
+
   .resident-sidebar {
+    width: min(260px, 42vw);
     transform: translateX(-100%);
     transition: transform 0.3s ease;
   }
@@ -328,6 +334,7 @@ body {
     transform: translateX(0);
   }
 
+  /* Toggle button */
   .resident-mobile-toggle-btn {
     position: fixed;
     top: 14px;
@@ -346,18 +353,17 @@ body {
     cursor: pointer;
   }
 
+  /* Remove the dark overlay */
   .resident-sidebar-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: block;
-    background: rgba(0, 0, 0, 0.45);
+    display: none;
   }
 
+  /* Top navbar */
   .resident-top-navbar {
     left: 0;
     height: 65px;
     padding: 0 18px;
+    transition: left 0.3s ease, width 0.3s ease;
   }
 
   .resident-top-brand {
@@ -373,13 +379,28 @@ body {
     display: none;
   }
 
+  /* Main content when sidebar is closed */
   .resident-main-content {
     width: 100%;
     margin-left: 0;
     padding-top: 65px;
+    transition: margin-left 0.3s ease, width 0.3s ease;
+    box-sizing: border-box;
   }
 
   .resident-main-content > * {
     min-height: calc(100vh - 65px);
+  }
+
+  /* Push the page when sidebar opens */
+  body:has(.resident-sidebar.resident-mobile-open) .resident-main-content {
+    width: calc(100% - min(260px, 42vw));
+    margin-left: min(260px, 42vw);
+  }
+
+  /* Push the top navbar as well */
+  body:has(.resident-sidebar.resident-mobile-open) .resident-top-navbar {
+    left: min(260px, 42vw);
+    width: calc(100% - min(260px, 42vw));
   }
 }

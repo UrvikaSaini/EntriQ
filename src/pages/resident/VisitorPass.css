@@ -1,6 +1,16 @@
+/* Visitor Pass page */
 .pass-page {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  width: 100%;
+  box-sizing: border-box;
 }
+
+.pass-page *,
+.pass-page *::before,
+.pass-page *::after {
+  box-sizing: border-box;
+}
+
 .pass-footer {
   display: flex;
   justify-content: center;
@@ -8,20 +18,26 @@
   gap: 1rem;
   margin: 1rem 1.5rem;
 }
+
 .create-pass-btn {
   width: 11rem;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
   background-color: #B22222;
   color: #fff;
   text-align: center;
-  height: 3rem;
   border: none;
   border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.create-pass-btn :hover {
+.create-pass-btn:hover {
   background: #c1121f;
   transform: translateY(-2px);
 }
+
 /* Alerts */
 .alert-banner {
   display: flex;
@@ -45,19 +61,16 @@
   background-color: #f0fdf4;
   color: #16a34a;
   border: 1px solid #bbf7d0;
-  margin-left: 0.5rem;
-  margin-right: 0.5rem;
+  margin: 1rem 0.5rem;
 }
 
-
-/* Loading & Empty */
+/* Loading and empty state */
 .pass-loading {
   text-align: center;
   padding: 60px 0;
   font-size: 1.1rem;
   color: #64748b;
-  margin-left: 0.5rem;
-  margin-right: 0.5rem;
+  margin: 0 0.5rem;
 }
 
 .pass-empty {
@@ -76,14 +89,16 @@
   margin-bottom: 12px;
 }
 
+/* Generated pass cards */
 .passes-grid {
   margin: 2rem 0.5rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 24px;
 }
 
 .pass-card {
+  min-width: 0;
   background: #ffffff;
   border-radius: 16px;
   border: 1px solid #e2e8f0;
@@ -99,8 +114,8 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
 
-.pass-card.pass-status-cancelled,
-.pass-card.pass-status-expired {
+/* Matches the pass-revoked class added by JSX */
+.pass-card.pass-revoked {
   opacity: 0.65;
   background-color: #f8fafc;
 }
@@ -109,6 +124,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 16px;
 }
 
@@ -126,44 +142,43 @@
   text-transform: uppercase;
 }
 
+.status-active,
+.status-used,
+.status-expired,
+.status-cancelled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6rem;
+  min-height: 1.6rem;
+  padding: 3px 8px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 .status-active {
   background-color: #dcfce7;
   color: #15803d;
-  border-radius: 8px;
-  width: 6rem;
-  height: 1.6rem;
-  text-align: center;
 }
 
 .status-used {
   background-color: #e0f2fe;
   color: #0369a1;
-  border-radius: 8px;
-  width: 6rem;
-  height: 1.6rem;
-  text-align: center;
 }
 
 .status-expired {
   background-color: #f1f5f9;
   color: #64748b;
-  border-radius: 8px;
-  width: 6rem;
-  height: 1.6rem;
-  text-align: center;
 }
 
 .status-cancelled {
   background-color: #fca5a5;
   color: #b91c1c;
-  border-radius: 8px;
-  width: 6rem;
-  height: 1.6rem;
-  text-align: center;
 }
 
-
-/* QR Wrapper */
+/* QR code and passcode */
 .qr-container {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -172,9 +187,23 @@
   text-align: center;
   margin-bottom: 16px;
 }
+
+.qr-container svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .code-box {
   margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
 }
+
 .pass-code-label {
   color: #64748b;
   font-size: 0.7rem;
@@ -187,17 +216,20 @@
   font-weight: 800;
   color: #0f172a;
   letter-spacing: 2px;
+  overflow-wrap: anywhere;
 }
 
-/* Visitor Details */
+/* Visitor details */
 .pass-details {
   margin-bottom: 16px;
 }
+
 .pass-details h4 {
-  margin: 0 0 4px 0;
+  margin: 0 0 4px;
   font-size: 1.1rem;
   color: #0f172a;
 }
+
 .pass-details p {
   margin: 3px 0;
   font-size: 0.88rem;
@@ -206,13 +238,15 @@
   align-items: center;
   gap: 6px;
 }
-.validity-time {
-  font-size: 0.78rem !important;
-  color: #64748b !important;
+
+.pass-details small {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #64748b;
 }
 
-
-/* Actions */
+/* Pass actions */
 .pass-actions {
   display: flex;
   gap: 8px;
@@ -220,26 +254,12 @@
   margin-bottom: 8px;
 }
 
-.copy-btn {
-  flex: 1;
-  background: #db8b30;
-  border: 1px solid #cbd5e1;
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #334155;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
+.copy-btn,
 .share-btn {
   flex: 1;
-  background: green;
-  border: 1px solid #cbd5e1;
+  min-width: 0;
   padding: 8px;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
   font-size: 0.82rem;
   font-weight: 600;
@@ -250,9 +270,20 @@
   justify-content: center;
   gap: 6px;
 }
-.pass-btn:hover {
-  background: #e2e8f0;
+
+.copy-btn {
+  background: #db8b30;
 }
+
+.share-btn {
+  background: green;
+}
+
+.copy-btn:hover,
+.share-btn:hover {
+  filter: brightness(0.95);
+}
+
 .cancel-pass-btn {
   width: 100%;
   background: transparent;
@@ -269,29 +300,51 @@
   gap: 6px;
   transition: all 0.15s;
 }
-.cancel-pass-btn :hover {
+
+.cancel-pass-btn:hover {
   background: #fef2f2;
 }
 
-.vis-pass-form{
-  position: absolute;
-  left: 30%;
-  top: 30%;
-  background-color: #fff;
-  height: 30rem;
-  width: 30rem;
-  border-radius: 13px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-  margin: auto;
-  bottom: 4rem;
-}
-.vis-form-header {
+/* Generate QR Pass modal overlay */
+.visitor-pass-form {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   display: flex;
-  padding: 1rem;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Modal card */
+.vis-form-card {
+  position: relative;
+  width: min(30rem, 100%);
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  background-color: #fff;
+  border-radius: 13px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.vis-form-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2px;
+  gap: 12px;
+  padding: 1rem 1.25rem;
+  background-color: #fff;
+  border-bottom: 1px solid #eeeeee;
 }
+
 .vis-form-header h3 {
   margin: 0;
   font-size: 1.25rem;
@@ -299,54 +352,77 @@
 }
 
 .close-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
   background: none;
   border: none;
+  border-radius: 6px;
   font-size: 1.2rem;
   color: #B22222;
   cursor: pointer;
 }
+
 .close-btn:hover {
   color: #c1121f;
-}
-.vis-form-field {
-  margin-bottom: 16px;
-  padding: 0 1rem;
+  background: #fef2f2;
 }
 
-.form-field label {
+.vis-form-field {
+  margin: 0 0 16px;
+  padding: 0 1.25rem;
+}
+
+/* Form labels */
+.vis-form-field label {
   display: block;
   font-size: 0.85rem;
   font-weight: 600;
   color: #334155;
   margin-bottom: 6px;
 }
+
 .vis-form-field input,
 .vis-form-field select {
+  display: block;
   width: 100%;
+  min-width: 0;
+  min-height: 42px;
   padding: 10px 12px;
   border: 1px solid #B22222;
   border-radius: 8px;
+  background: #fff;
+  font: inherit;
   font-size: 0.95rem;
-  box-sizing: border-box;
+  color: #1f2937;
 }
+
 .vis-form-field input:focus,
 .vis-form-field select:focus {
   outline: none;
-  border-color: #730f0b ;
-  box-shadow: 0 0 0 3px rgba(115, 15, 11,0.2);
+  border-color: #730f0b;
+  box-shadow: 0 0 0 3px rgba(115, 15, 11, 0.2);
 }
+
+/* Modal buttons */
 .vis-form-btns {
   display: flex;
   gap: 1rem;
-  margin: 24px;
+  margin: 24px 1.25rem;
 }
-.submit-btn {
+
+.submit-btn,
+.cancelpass-btn {
   flex: 1;
-  background: #B22222;
-  color: white;
-  border: none;
+  min-width: 0;
+  min-height: 2.8rem;
+  height: auto;
   padding: 12px;
-  height: 2.8rem;
+  border: none;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
@@ -355,21 +431,73 @@
   justify-content: center;
   gap: 8px;
 }
+
+.submit-btn {
+  background: #B22222;
+  color: white;
+}
+
 .submit-btn:hover {
   background: #c1121f;
 }
-.cancelpass-btn {
-  flex: 1;
-  background: #B22222;
-  margin-top: 0.5rem;
-  border: none;
-  color: #ffffff;
-  padding: 12px;
-  height: 2.8rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
+
+.cancelpass-btn {
+  background:  #c1121f;
+  color: #ffffff;
+}
+
 .cancelpass-btn:hover {
-  background: #c1121f;
+  background: #333333;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+  .passes-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 1rem 0.5rem;
+  }
+
+  .visitor-pass-form {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .vis-form-card {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+  }
+
+  .vis-form-header {
+    padding: 0.9rem 1rem;
+  }
+
+  .vis-form-field {
+    padding: 0 1rem;
+  }
+
+  .vis-form-btns {
+    gap: 0.75rem;
+    margin: 18px 1rem;
+  }
+
+  .pass-footer {
+    margin: 1rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .vis-form-btns {
+    flex-direction: column;
+  }
+
+  .pass-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
